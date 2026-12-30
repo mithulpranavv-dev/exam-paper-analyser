@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060608">
+<title>Exam Paper Analyser</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/theme.js"></script>
+</head>
+<body class="booting">
+<canvas id="net" aria-hidden="true"></canvas>
+<div class="scan" aria-hidden="true"></div>
+<div class="topbar"><button id="theme" class="quiet" type="button">Light theme</button></div>
+<nav id="tabs" aria-label="Sections"></nav>
+<header>
+  <div>
+    <p class="typed"><span>&gt;</span> topic prioritisation for your next exam</p>
+    <h1>Exam Paper Analyser</h1>
+  </div>
+  <div class="subjects"><label class="picker">Subject<select id="subject"></select></label><button id="new-subject" class="quiet" type="button">+ New subject</button></div>
+</header>
+<p id="synthetic" class="tape" hidden>Synthetic sample: made-up papers for testing. Do not revise from this.</p>
+<p class="reminder">This is topic prioritisation. It does not predict exam questions. Cover the whole syllabus.</p>
+<p id="notice" role="status" hidden></p>
+<p id="kicker" class="kicker"></p>
+<main id="view"></main>
+<script src="/static/app.js"></script>
+<script src="/static/features.js"></script>
+<script src="/static/hosted.js"></script>
+<script src="/static/sharecard.js"></script>
+<script src="/static/start.js"></script>
+<script src="/static/fx.js"></script>
+</body>
+</html>

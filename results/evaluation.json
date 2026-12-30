@@ -1,0 +1,103 @@
+{
+  "data": "synthetic, made up by app/sample.py",
+  "reading_and_matching": {
+    "questions": 90,
+    "found": 90,
+    "marks": 90,
+    "unit": 90,
+    "topic": 76,
+    "topic_without_unit_heading": 70
+  },
+  "backtest_on_read_papers": {
+    "runs": [
+      {
+        "year": 2022,
+        "k": 8,
+        "train_years": [
+          2020,
+          2021
+        ],
+        "model": {
+          "marks_coverage": 0.3012,
+          "hit_rate": 0.625
+        },
+        "frequency": {
+          "marks_coverage": 0.4337,
+          "hit_rate": 0.625
+        }
+      },
+      {
+        "year": 2023,
+        "k": 8,
+        "train_years": [
+          2020,
+          2021,
+          2022
+        ],
+        "model": {
+          "marks_coverage": 0.6747,
+          "hit_rate": 0.625
+        },
+        "frequency": {
+          "marks_coverage": 0.5422,
+          "hit_rate": 0.625
+        }
+      },
+      {
+        "year": 2024,
+        "k": 8,
+        "train_years": [
+          2020,
+          2021,
+          2022,
+          2023
+        ],
+        "model": {
+          "marks_coverage": 0.5714,
+          "hit_rate": 0.875
+        },
+        "frequency": {
+          "marks_coverage": 0.3286,
+          "hit_rate": 0.625
+        }
+      },
+      {
+        "year": 2025,
+        "k": 8,
+        "train_years": [
+          2020,
+          2021,
+          2022,
+          2023,
+          2024
+        ],
+        "model": {
+          "marks_coverage": 0.7765,
+          "hit_rate": 0.875
+        },
+        "frequency": {
+          "marks_coverage": 0.6,
+          "hit_rate": 0.625
+        }
+      }
+    ],
+    "model_mean": 0.5809,
+    "frequency_mean": 0.4761,
+    "wins": 3,
+    "losses": 1,
+    "model_is_better": false,
+    "verdict": "The model is NOT clearly better than simple frequency counting here, so frequency counting is used. It won 3 and lost 1 hidden year(s). Average marks covered by the top 8 topics: model 58%, simple frequency counting 48%, over 4 hidden year(s)."
+  },
+  "backtest_on_true_labels_same_papers": {
+    "seeds": 1,
+    "model_mean": 0.4677,
+    "frequency_mean": 0.4618,
+    "seeds_where_model_counted_as_better": 0
+  },
+  "backtest_on_true_labels_50_random_datasets": {
+    "seeds": 50,
+    "model_mean": 0.4535,
+    "frequency_mean": 0.5192,
+    "seeds_where_model_counted_as_better": 3
+  }
+}

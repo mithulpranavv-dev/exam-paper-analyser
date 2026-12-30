@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+data/
+feedback.jsonl
+*.pdf
+*.jpg
+*.jpeg
+*.heic
+*.tif
+*.tiff
+*.webp
+.DS_Store
