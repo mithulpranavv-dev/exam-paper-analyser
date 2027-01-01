@@ -56,7 +56,7 @@ async function api(path, method = "GET", body) {
   }
   const response = await fetch(path, options);
   const json = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(typeof json.detail === "string" ? json.detail : "Please check what you entered");
+  if (!response.ok) throw new Error(typeof json.detail === "string" ? json.detail : response.status === 422 ? "Please check what you entered" : `The server could not do that (error ${response.status}). Wait a minute, then try again.`);
   if (hosted && method !== "GET") await keepCopy(path, method);
   return json;
 }

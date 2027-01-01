@@ -126,14 +126,14 @@ views.search = () => {
     const doubt = el("textarea", { rows: 2, maxlength: 500, placeholder: "Why can two phase locking still deadlock?" });
     const out = el("div", {});
     const subject = base();
-    view.append(card("mint", el("h2", {}, "Ask your notes"), el("label", {}, "Your doubt", doubt),
+    view.append(card("mint", el("h2", {}, "Ask a doubt"), el("label", {}, "Your doubt", doubt),
       el("button", { onclick: async (e) => {
         if (doubt.value.trim().length < 3) return say("Type your doubt.", true);
         e.target.disabled = true;
-        out.replaceChildren(el("p", { class: "small" }, "Reading your notes. This can take a minute."));
+        out.replaceChildren(el("p", { class: "small" }, "Thinking. This can take a minute."));
         try {
           const result = await api(`${subject}/ask`, "POST", { question: doubt.value.trim() });
-          out.replaceChildren(el("div", { class: "answer" }, result.found ? el("p", { class: "chips" }, el("span", { class: "flag" }, "AI answer, check it")) : null,
+          out.replaceChildren(el("div", { class: "answer" }, el("p", { class: "chips" }, el("span", { class: "flag" }, result.found ? "AI answer from your notes, check it" : "AI general answer, not from your notes. Check it")),
             el("div", { class: "answertext" }, result.answer), pagePictures(result.pages, true)));
         } catch (error) { out.replaceChildren(el("p", { class: "small wrong" }, error.message)); }
         e.target.disabled = false;

@@ -96,9 +96,10 @@ def test_own_answer_is_kept(client):
     assert client.get("/api/subjects/os/answers").json()["1"] == {"answer": "My checked answer", "checked": True}
 
 
-def test_ask_only_answers_from_notes(client):
-    assert client.post("/api/subjects/os/ask", json={"question": "What is paging?"}).json()["found"] is False
-    assert not client.calls
+def test_ask_says_when_the_answer_is_not_from_notes(client):
+    general = client.post("/api/subjects/os/ask", json={"question": "What is paging?"}).json()
+    assert general["found"] is False and general["answer"] and general["pages"] == []
+    assert client.calls
     client.post("/api/subjects/os/notes", files=[("files", ("n.txt", b"Paging divides memory into frames."))])
     assert client.post("/api/subjects/os/ask", json={"question": "What is paging?"}).json()["found"] is True
 

@@ -144,7 +144,10 @@ def forget_unchecked(slug):
 def ask(slug, text):
     found = notes.search(slug, text)
     if not found:
-        return {"found": False, "answer": "I could not find this in your notes. Add notes that cover it, or ask in other words.", "pages": []}
+        reply, name = llm.chat(SYSTEM + " No notes are given, so answer from general knowledge of the subject. Keep it short.", f"Subject: {slug.replace('-', ' ')}\n\nQuestion: {text}")
+        if not reply:
+            raise llm.ModelUnavailable("The model gave an empty answer. Try again.")
+        return {"found": False, "answer": reply, "model": name, "pages": []}
     context = "\n\n".join(f"[Note {i + 1}]\n{c['text']}" for i, c in enumerate(found))
     reply, name = llm.chat(SYSTEM + " Answer only from the notes. If they do not contain the answer, say so.", f"Notes:\n{context}\n\nQuestion: {text}")
     if not reply:

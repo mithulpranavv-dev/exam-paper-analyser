@@ -33,7 +33,8 @@ The app has a dark and a light theme. It starts with your device setting, and th
 - Unit-wise multiple choice quiz
 - Missed questions return after 1 day and again 3 days later
 - Flashcards from short questions, and a timed mock exam using the latest paper's mark pattern
-- Ask your notes, edit and mark answers as checked, and print a unit revision sheet
+- Ask a doubt: answered from your notes, or from the model's general knowledge (labelled) when the notes do not cover it
+- Edit and mark answers as checked, and print a unit revision sheet
 - One planner across all subjects' exam dates
 - Runs on your Mac, or online with a private space for each visitor. No API key
 - Share tab: one link that opens animated study cards with exam dates, portions and studied topics.
@@ -144,7 +145,7 @@ az extension add --name containerapp --upgrade
 az provider register --namespace Microsoft.App --wait
 az provider register --namespace Microsoft.OperationalInsights --wait
 az group create --name exam-rg --location eastasia
-az containerapp env create --name exam-env --resource-group exam-rg --location eastasia
+az containerapp env create --name exam-env --resource-group exam-rg --location eastasia --environment-mode WorkloadProfiles
 ```
 
 If your subscription blocks `eastasia`, use a region it allows. Then run these. The second line waits while you paste the key and press Return. Nothing shows as you paste.
