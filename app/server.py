@@ -93,6 +93,7 @@ async def guard(request: Request, call_next):
             return JSONResponse({"detail": refusal[1]}, status_code=refusal[0])
         hosting.SPACE.set(folder)
         azure.USER.set(azure.user_from(request.headers))
+        azure.ADULT.set(request.cookies.get("adult") == "1")
     response = await call_next(request)
     if token:
         response.set_cookie(hosting.COOKIE, token, max_age=hosting.TTL, httponly=True, samesite="lax", secure=request.url.scheme == "https")
@@ -195,6 +196,7 @@ def subjects():
     return {
         "subjects": store.list_subjects(), "share": shared(), "public": hosting.public(),
         "ai": not hosting.public() or azure.available(), "signed": azure.USER.get() is not None,
+        "provider": azure.provider(),
     }
 
 

@@ -10,6 +10,8 @@ import urllib.request
 from app import hosting
 
 USER = contextvars.ContextVar("user", default=None)
+ADULT = contextvars.ContextVar("adult", default=False)
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 GUARD = threading.Lock()
 used = {}
 
@@ -22,11 +24,21 @@ class LimitReached(Exception):
     pass
 
 
+def gemini():
+    return bool(os.environ.get("GEMINI_API_KEY", "").strip())
+
+
+def provider():
+    return "Google Gemini" if gemini() else "Microsoft Azure"
+
+
 def configured():
-    return all(os.environ.get(name) for name in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_KEY", "AZURE_OPENAI_DEPLOYMENT"))
+    return gemini() or all(os.environ.get(name) for name in ("AZURE_OPENAI_ENDPOINT", "AZURE_OPENAI_KEY", "AZURE_OPENAI_DEPLOYMENT"))
 
 
 def deployment():
+    if gemini():
+        return os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
     return os.environ["AZURE_OPENAI_DEPLOYMENT"]
 
 
@@ -47,6 +59,8 @@ def user_from(headers):
 def require_user():
     if hosting.public() and not USER.get():
         raise SignInNeeded("Sign in with Google or Microsoft to use AI features.")
+    if hosting.public() and gemini() and not ADULT.get():
+        raise SignInNeeded("Tick \"I am 18 or older\" at the top to use AI features.")
 
 
 def _limit(name, fallback):
@@ -80,15 +94,19 @@ def complete(system, user, schema):
     body = {
         "model": deployment(),
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        "max_completion_tokens": _limit("AI_MAX_TOKENS", 4000),
+        "max_tokens" if gemini() else "max_completion_tokens": _limit("AI_MAX_TOKENS", 4000),
     }
     if schema:
         body["response_format"] = {"type": "json_object"}
-    endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].strip().rstrip("/").removesuffix("/openai/v1")
+    if gemini():
+        url, key = GEMINI_URL, os.environ["GEMINI_API_KEY"]
+    else:
+        endpoint = os.environ["AZURE_OPENAI_ENDPOINT"].strip().rstrip("/").removesuffix("/openai/v1")
+        url, key = f"{endpoint}/openai/v1/chat/completions", os.environ["AZURE_OPENAI_KEY"]
     request = urllib.request.Request(
-        f"{endpoint}/openai/v1/chat/completions",
+        url,
         data=json.dumps(body).encode(),
-        headers={"Content-Type": "application/json", "Authorization": f"Bearer {os.environ['AZURE_OPENAI_KEY'].strip()}"},
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key.strip()}"},
     )
     with urllib.request.urlopen(request, timeout=180) as response:
         reply = json.loads(response.read())

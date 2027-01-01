@@ -47,6 +47,14 @@ async function restoreCopies() {
   return restored;
 }
 
+function adultBox() {
+  const box = el("input", { type: "checkbox", onchange: () => {
+    document.cookie = `adult=${box.checked ? 1 : 0}; path=/; max-age=${box.checked ? 2592000 : 0}; samesite=lax`;
+  } });
+  box.checked = document.cookie.split("; ").includes("adult=1");
+  return el("label", { class: "adult" }, box, "I am 18 or older");
+}
+
 function signInBar(signed) {
   if (document.getElementById("account")) return;
   const links = signed
@@ -54,6 +62,7 @@ function signInBar(signed) {
     : [el("span", {}, "Sign in for AI:"),
       el("a", { class: "button", href: "/.auth/login/google?post_login_redirect_uri=/" }, "Google"),
       el("a", { class: "button", href: "/.auth/login/aad?post_login_redirect_uri=/" }, "Microsoft")];
+  if (provider === "Google Gemini") links.unshift(adultBox());
   document.querySelector(".topbar").prepend(el("div", { id: "account" }, links));
 }
 
@@ -74,6 +83,7 @@ function privacyNote() {
   } }, "Delete all my data");
   document.body.append(el("footer", { class: "privacy" },
     el("p", {}, "Your work is private to this browser. Question and syllabus files are deleted after they are read. Text and notes are kept on the server for up to 48 hours without use, and a copy of the text stays in this browser. Upload only material you are allowed to use."),
-    noAi ? null : el("p", {}, "Signing in is only needed for AI features. Your name and email are not saved. Questions and parts of your notes are sent to Microsoft Azure to write answers. AI can be wrong."),
+    noAi ? null : el("p", {}, `Signing in is only needed for AI features. Your name and email are not saved. Questions and parts of your notes are sent to ${provider} to write answers. AI can be wrong.`),
+    noAi || provider !== "Google Gemini" ? null : el("p", {}, "AI runs on Google's free Gemini tier. Google may use what is sent to improve its products, and people may read it, so put no personal details in notes or questions. AI is only for users aged 18 or older, and not for users in the EEA, Switzerland or the UK."),
     wipe));
 }

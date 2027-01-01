@@ -49,11 +49,11 @@ def chat(system, user, schema=None):
         try:
             return azure.complete(system, user, schema), name
         except urllib.error.HTTPError as error:
-            print("AZURE", error.code, error.read()[:300].decode(errors="replace"), flush=True)
+            print("AI", error.code, error.read()[:300].decode(errors="replace"), flush=True)
             busy = "The AI is busy. Try again in a minute." if error.code == 429 else "The AI could not answer. Try again later."
             raise ModelUnavailable(busy) from error
         except azure.FAILURES as error:
-            print("AZURE", type(error).__name__, flush=True)
+            print("AI", type(error).__name__, flush=True)
             raise ModelUnavailable("The AI could not be reached. Try again.") from error
     body = {
         "model": name,

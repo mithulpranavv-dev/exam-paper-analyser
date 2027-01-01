@@ -1,10 +1,12 @@
+import json
 import os
 import time
+import urllib.request
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import azure, hosting, sample, server
+from app import azure, hosting, mcq, sample, server
 
 SYLLABUS = "Unit 1: Processes\nCPU scheduling algorithms; Threads"
 
@@ -135,3 +137,48 @@ def test_sign_in_headers_are_ignored_without_azure_sign_in(cloud, monkeypatch):
     question = first.get(f"/api/subjects/{sample.SLUG}").json()["questions"][0]["id"]
     assert first.post(f"/api/subjects/{sample.SLUG}/questions/{question}/answer", json={}, headers=signed("a")).status_code == 503
     assert first.post(f"/api/subjects/{sample.SLUG}/ask", json={"question": "paging"}, headers=signed("a")).status_code == 404
+
+
+class Reply:
+    def __init__(self, text):
+        self.body = json.dumps({"choices": [{"message": {"content": text}}]}).encode()
+
+    def read(self):
+        return self.body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_gemini_request_shape(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", " secret ")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    sent = []
+    monkeypatch.setattr(urllib.request, "urlopen", lambda request, timeout: sent.append(request) or Reply("hello"))
+    assert azure.complete("system", "user", {"required": ["question"]}) == "hello"
+    body = json.loads(sent[0].data)
+    assert sent[0].full_url == azure.GEMINI_URL
+    assert sent[0].get_header("Authorization") == "Bearer secret"
+    assert body["model"] == "gemini-3.5-flash-lite"
+    assert body["max_tokens"] == 4000 and "max_completion_tokens" not in body
+    assert body["response_format"] == {"type": "json_object"}
+
+
+def test_gemini_needs_the_age_tick(cloud, monkeypatch):
+    first, _ = cloud
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    question = first.get(f"/api/subjects/{sample.SLUG}").json()["questions"][0]["id"]
+    url = f"/api/subjects/{sample.SLUG}/questions/{question}/answer"
+    assert first.get("/api/subjects").json()["provider"] == "Google Gemini"
+    refused = first.post(url, json={}, headers=signed("a"))
+    assert refused.status_code == 401 and "18" in refused.json()["detail"]
+    first.cookies.set("adult", "1")
+    assert first.post(url, json={}, headers=signed("a")).status_code == 200
+
+
+def test_quiz_reply_in_a_code_block_is_read():
+    raw = '```json\n{"question": "What is paging?", "correct": "a", "wrong": ["b", "c", "d"], "why": "x"}\n```'
+    assert mcq.validate(raw)["question"] == "What is paging?"

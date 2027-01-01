@@ -31,7 +31,7 @@ def _save(slug, bank):
 
 def validate(raw):
     try:
-        data = json.loads(raw)
+        data = json.loads(re.sub(r"^\s*```(?:json)?|```\s*$", "", raw).strip())
         question = data["question"].strip()
         options = [data["correct"].strip(), *[w.strip() for w in data["wrong"]]]
         why = data["why"].strip()

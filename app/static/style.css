@@ -178,6 +178,8 @@ body.onboarding h1{font-size:clamp(28px,5vw,44px)}
 .topbar{flex-wrap:wrap;gap:8px;align-items:center}
 #account{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
 #account a.button{min-height:36px;padding:0 14px;font-size:12px}
+#account label.adult{display:flex;gap:6px;align-items:center;margin:0;min-height:36px}
+#account .adult input{width:18px;height:18px;margin:0;padding:0}
 .tick{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;font-weight:400}
 .tick input{display:inline-block;width:18px;height:18px;flex:none;margin:3px 0 0;padding:0;accent-color:var(--red)}
 a.button{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:1px solid var(--line2);border-radius:999px;color:var(--text);font-size:13px;font-weight:600;text-decoration:none}

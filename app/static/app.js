@@ -8,6 +8,7 @@ let data = null;
 let share = false;
 let hosted = false;
 let noAi = false;
+let provider = "";
 let current = "today";
 let slug = "";
 
@@ -80,6 +81,7 @@ async function loadSubjects(preferred) {
   share = result.share;
   hosted = result.public;
   noAi = hosted && !result.ai;
+  provider = result.provider;
   if (hosted && result.ai) signInBar(result.signed);
   const real = result.subjects.filter((s) => !s.synthetic);
   const visible = share && real.length ? real : result.subjects;
@@ -349,7 +351,7 @@ function notesCard() {
   const list = el("p", { class: "small" }, "Checking notes...");
   const subject = base();
   api(`${subject}/notes`).then(({ files }) => { list.textContent = files.length ? `Added: ${files.join(", ")}` : "No notes yet."; }).catch(() => {});
-  return card("mint", el("h2", {}, "Your notes, for answers"), el("p", {}, `Add notes with diagrams. Answers and quiz questions are built from them. ${hosted ? "Parts of them are sent to Microsoft Azure to write answers." : "Files stay on this Mac."}`), list,
+  return card("mint", el("h2", {}, "Your notes, for answers"), el("p", {}, `Add notes with diagrams. Answers and quiz questions are built from them. ${hosted ? `Parts of them are sent to ${provider} to write answers.` : "Files stay on this Mac."}`), list,
     el("label", {}, "PDF, photos or text", input),
     el("div", { class: "buttons" },
       el("button", { onclick: async (e) => {

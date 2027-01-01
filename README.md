@@ -119,11 +119,15 @@ The **Share** tab makes one link with your exam dates, syllabus portions and the
 
 ## Put it online with Azure (with AI and sign-in)
 
-Anyone can use the site. Google or Microsoft sign-in is needed only for AI. Each signed-in person gets 30 AI requests a day and the whole site 300. These counts are kept in memory and start again when the app restarts, so also set a low model limit and a budget alert in Azure.
+Anyone can use the site. Google or Microsoft sign-in is needed only for AI. Each signed-in person gets 30 AI requests a day and the whole site 300. These counts are kept in memory and start again when the app restarts, so also set a budget alert in Azure. The free Gemini tier has its own limits, shown in AI Studio, which may be lower.
 
-### 1. Model
+To use an Azure OpenAI model instead, set `AZURE_OPENAI_ENDPOINT`, `AZURE_OPENAI_KEY` and `AZURE_OPENAI_DEPLOYMENT` and leave out `GEMINI_API_KEY`. `GEMINI_MODEL` changes the Gemini model.
 
-In the Azure AI Foundry portal, deploy a small chat model. Set its tokens-per-minute limit low. Note the deployment name, the endpoint (like `https://NAME.openai.azure.com`) and the key. Never put the key in the code or on GitHub.
+### 1. AI key
+
+Azure for Students could not run a model here, so the AI uses Google's Gemini API. Sign in at https://aistudio.google.com, create an API key, and keep it private. Never put it in the code or on GitHub.
+
+Gemini's terms allow AI only for users aged 18 or older, and the free tier may not be offered to users in the EEA, Switzerland or the UK. On the free tier Google may use what is sent and people may read it. The site shows this and asks for an "I am 18 or older" tick. The tick cannot check anyone's age. Read https://ai.google.dev/gemini-api/terms before sharing the site.
 
 ### 2. Image
 
@@ -139,20 +143,19 @@ az login
 az extension add --name containerapp --upgrade
 az provider register --namespace Microsoft.App --wait
 az provider register --namespace Microsoft.OperationalInsights --wait
-az group create --name exam-rg --location centralindia
-az containerapp env create --name exam-env --resource-group exam-rg --location centralindia
+az group create --name exam-rg --location eastasia
+az containerapp env create --name exam-env --resource-group exam-rg --location eastasia
 ```
 
-If your subscription blocks `centralindia`, use a region it allows. Then replace the two values in capitals and run these. The second line waits while you paste the key and press Return. Nothing shows as you paste.
+If your subscription blocks `eastasia`, use a region it allows. Then run these. The second line waits while you paste the key and press Return. Nothing shows as you paste.
 
 ```bash
-ENDPOINT="https://YOUR-NAME.openai.azure.com"; MODEL="YOUR-DEPLOYMENT-NAME"
 read -s AIKEY
 az containerapp create --name exam-analyser --resource-group exam-rg --environment exam-env \
   --image ghcr.io/mithulpranavv-dev/exam-paper-analyser:latest \
   --ingress external --target-port 8000 --min-replicas 0 --max-replicas 1 --cpu 0.5 --memory 1.0Gi \
   --secrets aikey="$AIKEY" \
-  --env-vars EXAM_AUTH=azure AZURE_OPENAI_ENDPOINT="$ENDPOINT" AZURE_OPENAI_DEPLOYMENT="$MODEL" AZURE_OPENAI_KEY=secretref:aikey \
+  --env-vars EXAM_AUTH=azure GEMINI_API_KEY=secretref:aikey \
   --query properties.configuration.ingress.fqdn --output tsv
 unset AIKEY
 ```
@@ -185,7 +188,7 @@ Setting `EXAM_PUBLIC=1` (the Dockerfile does this) makes the app safe to open to
 - Uploaded files are deleted after reading. Question text is kept up to 48 hours without use.
 - The browser keeps a copy and puts it back if the server forgets, which free hosts do when they sleep.
 - Limits: 6 subjects, 8 MB per file, 15 pages per PDF, 200 topics and 600 questions per subject, 300 visitors' spaces at once.
-- Without Azure sign-in and a model set, AI answers, the MCQ quiz and notes are off. Self check, flashcards, mock exam, ranking, backtest and study cards work.
+- Without Azure sign-in and an AI key set, AI answers, the MCQ quiz and notes are off. Self check, flashcards, mock exam, ranking, backtest and study cards work.
 
 ### Steps (Render, free plan)
 
@@ -256,7 +259,8 @@ The synthetic generator draws each year from fixed topic weights, which suits co
 - Only the first 40 pages of a PDF are read (15 online).
 - No login. Use share mode only on a network you trust. Online, your space is tied to one browser, so another device starts empty.
 - Online restore brings back topics, questions, fixes, exam dates and your own answers, not the original files.
-- Azure, real Google and Microsoft sign-in, and a real Azure model have not been tried. The AI code was tested only against a stand-in.
+- Hosting on Azure and real Google and Microsoft sign-in have not been tried. The AI code was tested only against a stand-in, not a real Gemini or Azure model.
+- Every Azure model tried on an Azure for Students account failed or could not be bought.
 - Hosted mode has not been tried on Render or Azure. A specially built PDF could still use too much memory and restart the site.
 - Not tested on macOS, iPhone or Safari. Built and tested on Linux with Python 3.12 and a phone-sized Chromium window.
 - The Dockerfile has not been built.
