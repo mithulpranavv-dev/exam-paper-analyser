@@ -98,7 +98,7 @@ async def guard(request: Request, call_next):
     if token:
         response.set_cookie(hosting.COOKIE, token, max_age=hosting.TTL, httponly=True, samesite="lax", secure=request.url.scheme == "https")
     response.headers["X-Frame-Options"] = "DENY"
-    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
     return response
